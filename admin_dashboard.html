@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Trang quản trị</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+      <div class="container">
+        <a class="navbar-brand" href="#">Quản trị Thư viện</a>
+        <div class="d-flex text-white align-items-center">
+          <span class="me-3">Admin: {{ session['username'] }}</span>
+          <a href="/logout" class="btn btn-danger btn-sm">Đăng xuất</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %} {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show">
+        {{ message }}
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+        ></button>
+      </div>
+      {% endfor %} {% endif %} {% endwith %}
+
+      <div class="bg-white p-4 rounded shadow mb-5">
+        <h3 class="text-success border-bottom pb-2">📋 Yêu cầu chờ duyệt</h3>
+        <table
+          class="table table-bordered table-hover text-center align-middle mt-3"
+        >
+          <thead class="table-dark">
+            <tr>
+              <th>Mã YC</th>
+              <th>Người Yêu Cầu</th>
+              <th>Tên Sách</th>
+              <th>Mã Bản Sao</th>
+              <th>Thao Tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for yc in yeu_cau_list %}
+            <tr>
+              <td><strong>#{{ yc.MaYeuCau }}</strong></td>
+              <td>{{ yc.TenNguoiDung }}</td>
+              <td class="text-start">{{ yc.TenSach }}</td>
+              <td>{{ yc.MaBanSao }}</td>
+              <td>
+                <form
+                  action="{{ url_for('xu_ly_yeu_cau', ma_yeu_cau=yc.MaYeuCau, action='duyet') }}"
+                  method="POST"
+                  style="display: inline"
+                >
+                  <button type="submit" class="btn btn-success btn-sm me-1">
+                    Duyệt
+                  </button>
+                </form>
+                <form
+                  action="{{ url_for('xu_ly_yeu_cau', ma_yeu_cau=yc.MaYeuCau, action='tuchoi') }}"
+                  method="POST"
+                  style="display: inline"
+                >
+                  <button type="submit" class="btn btn-danger btn-sm">
+                    Từ chối
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5" class="text-muted py-3">
+                Hiện không có yêu cầu nào!
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="bg-white p-4 rounded shadow">
+        <h3 class="text-primary border-bottom pb-2">
+          🔄 Quản lý sách đang cho mượn
+        </h3>
+        <table
+          class="table table-bordered table-hover text-center align-middle mt-3"
+        >
+          <thead class="table-primary">
+            <tr>
+              <th>Người Mượn</th>
+              <th>Tên Sách</th>
+              <th>Mã Bản Sao</th>
+              <th>Ngày Mượn</th>
+              <th>Hạn Trả</th>
+              <th>Thao Tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in sach_dang_muon_admin %}
+            <tr>
+              <td><strong>{{ s.TenNguoiDung }}</strong></td>
+              <td class="text-start">{{ s.TenSach }}</td>
+              <td>{{ s.MaBanSao }}</td>
+              <td>{{ s.NgayMuon }}</td>
+              <td class="text-danger fw-bold">{{ s.NgayTraDuKien }}</td>
+              <td>
+                <form
+                  action="{{ url_for('tra_sach', ma_ban_sao=s.MaBanSao) }}"
+                  method="POST"
+                >
+                  <button type="submit" class="btn btn-primary btn-sm">
+                    Xác nhận đã trả
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="6" class="text-muted py-3">
+                Tất cả sách đã được thu hồi vào kho.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
